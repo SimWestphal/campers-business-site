@@ -39,3 +39,29 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# --- added from _workflow/starter ---
+# env files
+.env*
+!.env.example
+
+# local Claude settings and MCP configs that may contain keys
+.claude/settings.local.json
+.mcp.local.json
+
+# MCP / Playwright artefacts
+.playwright-mcp/
+
+# OS
+.DS_Store
+
+# AWS / IaC
+cdk.out/
+cdk.context.json.bak
+.aws-sam/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+*.pem

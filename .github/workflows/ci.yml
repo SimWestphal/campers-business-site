@@ -1,0 +1,95 @@
+# CI for campers-business-site
+# - Every PR: lint, typecheck, test, build, cdk synth + cdk diff (read-only)
+# - Push to main: deploy to dev (protected by the GitHub environment "dev")
+#
+# AWS access via OIDC: NO access keys stored in GitHub.
+# Prerequisites (written by me in infra/, see docs/architecture/iam.md):
+#   1. IAM OIDC identity provider for token.actions.githubusercontent.com
+#   2. IAM role with a trust policy restricted to this repo (sub = repo:<owner>/<repo>:...)
+#   3. Repository variables: AWS_REGION, AWS_ROLE_ARN_PLAN (read-only), AWS_ROLE_ARN_DEPLOY
+#   4. GitHub environment "dev" WITH a required reviewer (me). This is mandatory, not optional:
+#      the deploy job uses --require-approval never because CDK cannot prompt without a terminal,
+#      so the human approval is the click on "Approve and deploy" in GitHub.
+#      (The "never use --require-approval never" rule in CLAUDE.md applies to Claude, not to this pipeline.)
+#      CAUTION: required reviewers for environments are only available for PUBLIC repos on the free
+#      GitHub plan (private repos need a paid plan). Without them this job deploys WITHOUT approval.
+#      Make the repo public (good for the portfolio anyway) or verify the setting before the first push.
+# Check action versions before first use.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  infra-diff:
+    if: github.event_name == 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # required for OIDC
+      contents: read
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_PLAN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: npx cdk synth
+      # --no-change-set: newer CDK versions create a change set for diff, which needs the DEPLOY role.
+      # Without a change set, the plan role only needs to assume the CDK lookup role. Verify in the CDK docs.
+      - run: npx cdk diff --no-change-set
+
+  deploy-dev:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: dev   # REQUIRED: environment protection rule with required reviewer = manual approval gate
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # LATER (hosting feature): if CDK deploys the Next.js static export to S3, build the app first,
+      # e.g. a step at repo root: `npm ci && npm run build` (output: out/), BEFORE cdk deploy.
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_DEPLOY }}
+          aws-region: ${{ vars.AWS_REGION }}
+      # No terminal in CI: CDK cannot ask, so approval happens via the "dev" environment above.
+      - run: npx cdk deploy --all --require-approval never
