@@ -41,7 +41,7 @@ Granularity is service + capability (e.g. `DynamoDB: table + GSI` and later sepa
 
 Next.js 16 (React 19, TypeScript 5, Tailwind CSS 4) · AWS CDK v2 (TypeScript) · S3 + CloudFront · Node.js 22 (CI)
 IaC tool: AWS CDK v2, TypeScript (see ADR 0001). Frontend: Next.js static export on S3 + CloudFront (see ADR 0002).
-AWS region: eu-central-1 · AWS CLI profile: campers-dev · Environments: dev (prod only if needed).
+AWS region: eu-central-1 · AWS CLI profile: campers-site-dev · Environments: dev (prod only if needed).
 
 Libraries and services with changes vs. your training data: AWS CDK v2 constructs, Next.js 16, React 19, Tailwind CSS 4, ESLint 10 (flat config).
 For these, fetch current docs (AWS Documentation MCP, Context7 or official docs) BEFORE explaining or writing code. Never rely on memory.
