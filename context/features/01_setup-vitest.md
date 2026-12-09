@@ -17,7 +17,7 @@ Make the CI `check` job pass: fix `typecheck` in CI and add Vitest with a `test`
 - [ ] `tsconfig.json` excludes `context` (the theme package is a reference, not project code)
 - [ ] `npm run typecheck` passes after deleting `.next/` locally (simulates CI)
 - [ ] `vitest` is a devDependency in `package.json`
-- [ ] `package.json` has a script `"test": "vitest run"`
+- [ ] `package.json` has a script `"test": "vitest run --passWithNoTests"` (flag removed in 02a with the first real test)
 - [ ] `npm test` exits with code 0 locally, even before the first real feature tests exist (see Technical Notes)
 - [ ] lint, typecheck, tests and build pass
 - [ ] `infra-diff` and `deploy-dev` in `.github/workflows/ci.yml` only run when the AWS role variables exist (`if: ... && vars.AWS_ROLE_ARN_PLAN != ''` / `vars.AWS_ROLE_ARN_DEPLOY != ''`), so they are skipped (not red) until 00 is done
