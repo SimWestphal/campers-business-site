@@ -16,10 +16,13 @@ Secure the AWS account and build the foundation for all later features: local ac
 ## Acceptance Criteria
 
 - [ ] Root user has MFA, no root access keys exist (manual, console)
-- [ ] IAM Identity Center enabled, my user with a permission set for this account (manual, console)
+- [ ] AWS Organizations created with all features; my existing account is the management account (manual, console)
+- [ ] Member account `campers-dev` created in the organization; workloads (CDK, app) run only there (manual, console)
+- [ ] IAM Identity Center enabled as **organization instance**, my user with a permission set for `campers-dev` (manual, console)
 - [ ] `aws configure sso` profile `campers-dev` exists, `aws sso login --profile campers-dev` and `aws sts get-caller-identity --profile campers-dev` work
 - [ ] `infra/` contains a CDK app (TypeScript) with a `FoundationStack`
-- [ ] Budget alarm as IaC (`aws_budgets.CfnBudget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
+- [ ] Organization-wide budget in the management account (manual, console): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
+- [ ] Budget alarm as IaC in `campers-dev` (`aws_budgets.CfnBudget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
 - [ ] `cdk bootstrap aws://<account>/eu-central-1` done (run by me or after explicit OK)
 - [ ] OIDC provider `token.actions.githubusercontent.com` as IaC
 - [ ] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may assume the CDK lookup role
@@ -34,7 +37,7 @@ Secure the AWS account and build the foundation for all later features: local ac
 ## Out of Scope
 
 - Application resources (DynamoDB, Lambda, API, Cognito, hosting)
-- AWS Organizations / multiple accounts, prod environment
+- prod environment, further member accounts
 - SCPs, GuardDuty, Security Hub (possible follow-ups)
 
 ## Infrastructure
@@ -57,6 +60,16 @@ Secure the AWS account and build the foundation for all later features: local ac
 | `github-ci-deploy` | `sts:AssumeRole` | `arn:aws:iam::<account>:role/cdk-hnb659fds-*-<account>-<region>` |
 
 **Chicken and egg**: the `FoundationStack` (budget, OIDC, CI roles) is deployed the first time locally with my SSO profile. After that, CI takes over.
+
+## Decisions and research (2026-12-09, from the first /feature plan)
+
+- **Account structure: option A** (decided by me 2026-12-09). Identity Center can only grant access to AWS accounts as an *organization instance*; a standalone account only gets an *account instance* without AWS account access, so `aws sso login` would not work. Therefore: AWS Organizations, existing account = management account (no workloads), new member account `campers-dev` for CDK and the app. Write an ADR for this in the plan. Source: https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-instances.html
+- **Budget: option 3** (decided by me 2026-12-09). (1) An organization-wide budget in the management account, created manually in the console on day one as a safety net (covers all accounts via consolidated billing). (2) A second budget as CDK code in `campers-dev` (covers only that account): this is the IaC exercise for `Budgets: budget + notification`. Check Budgets pricing (how many budgets are free) in the plan.
+- `cdk diff --no-change-set` is deprecated; use `cdk diff --method=template` (uses the lookup role). Update `.github/workflows/ci.yml` in this feature. Source: https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd-diff.html
+- OIDC provider: CDK recommends `iam.OidcProviderNative` (native `AWS::IAM::OIDCProvider`) for new stacks instead of `OpenIdConnectProvider` (custom resource).
+- `AWS::Budgets::Budget` supports `ResourceTags`; no region restriction found in the docs, verify with the first `cdk diff`.
+- Alternative not chosen: `aws login` (AWS CLI ≥ 2.32) with an IAM user and console credentials.
+- 01 (CI check green) is done before the first PR of this feature, so the `check` job passes.
 
 ## Follow-ups
 
