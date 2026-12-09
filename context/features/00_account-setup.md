@@ -17,12 +17,12 @@ Secure the AWS account and build the foundation for all later features: local ac
 
 - [ ] Root user has MFA, no root access keys exist (manual, console)
 - [ ] AWS Organizations created with all features; my existing account is the management account (manual, console)
-- [ ] Member account `campers-dev` created in the organization; workloads (CDK, app) run only there (manual, console)
-- [ ] IAM Identity Center enabled as **organization instance**, my user with a permission set for `campers-dev` (manual, console)
-- [ ] `aws configure sso` profile `campers-dev` exists, `aws sso login --profile campers-dev` and `aws sts get-caller-identity --profile campers-dev` work
+- [ ] OU `Workloads` created; member account `campers-site-dev` created in it; workloads (CDK, app) run only there (manual, console)
+- [ ] IAM Identity Center enabled as **organization instance**, my user with a permission set for `campers-site-dev` (manual, console)
+- [ ] `aws configure sso` profile `campers-site-dev` exists, `aws sso login --profile campers-site-dev` and `aws sts get-caller-identity --profile campers-site-dev` work
 - [ ] `infra/` contains a CDK app (TypeScript) with a `FoundationStack`
 - [ ] Organization-wide budget in the management account (manual, console): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
-- [ ] Budget alarm as IaC in `campers-dev` (`aws_budgets.CfnBudget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
+- [ ] Budget alarm as IaC in `campers-site-dev` (`aws_budgets.CfnBudget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
 - [ ] `cdk bootstrap aws://<account>/eu-central-1` done (run by me or after explicit OK)
 - [ ] OIDC provider `token.actions.githubusercontent.com` as IaC
 - [ ] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may assume the CDK lookup role
@@ -63,8 +63,9 @@ Secure the AWS account and build the foundation for all later features: local ac
 
 ## Decisions and research (2026-12-09, from the first /feature plan)
 
-- **Account structure: option A** (decided by me 2026-12-09). Identity Center can only grant access to AWS accounts as an *organization instance*; a standalone account only gets an *account instance* without AWS account access, so `aws sso login` would not work. Therefore: AWS Organizations, existing account = management account (no workloads), new member account `campers-dev` for CDK and the app. Write an ADR for this in the plan. Source: https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-instances.html
-- **Budget: option 3** (decided by me 2026-12-09). (1) An organization-wide budget in the management account, created manually in the console on day one as a safety net (covers all accounts via consolidated billing). (2) A second budget as CDK code in `campers-dev` (covers only that account): this is the IaC exercise for `Budgets: budget + notification`. Check Budgets pricing (how many budgets are free) in the plan.
+- **Account structure: option A** (decided by me 2026-12-09). Identity Center can only grant access to AWS accounts as an *organization instance*; a standalone account only gets an *account instance* without AWS account access, so `aws sso login` would not work. Therefore: AWS Organizations, existing account = management account (no workloads), new member account `campers-site-dev` for CDK and the app. Write an ADR for this in the plan. Source: https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-instances.html
+- **Account naming** (decided by me 2026-12-09): `<project>-<workload>-<env>`, e.g. `campers-site-dev` now, later `campers-site-prod`, `campers-app-dev`. Member accounts go into an OU `Workloads`. The CLI profile has the same name as the account.
+- **Budget: option 3** (decided by me 2026-12-09). (1) An organization-wide budget in the management account, created manually in the console on day one as a safety net (covers all accounts via consolidated billing). (2) A second budget as CDK code in `campers-site-dev` (covers only that account): this is the IaC exercise for `Budgets: budget + notification`. Check Budgets pricing (how many budgets are free) in the plan.
 - `cdk diff --no-change-set` is deprecated; use `cdk diff --method=template` (uses the lookup role). Update `.github/workflows/ci.yml` in this feature. Source: https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd-diff.html
 - OIDC provider: CDK recommends `iam.OidcProviderNative` (native `AWS::IAM::OIDCProvider`) for new stacks instead of `OpenIdConnectProvider` (custom resource).
 - `AWS::Budgets::Budget` supports `ResourceTags`; no region restriction found in the docs, verify with the first `cdk diff`.
