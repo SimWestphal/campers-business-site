@@ -15,6 +15,30 @@ Manages one feature, fix or refactor from spec to merge. Exactly ONE item is act
 - `context/history.md` : append-only log, one line per completed item
 - `context/features/NN_<kebab-name>.md` and `context/fixes/NN_<kebab-name>.md` : specs
 
+## Git and Board: the user types the commands
+
+The user runs every git command that changes state (branch, add, commit, merge, mv, push, branch delete) and every `gh` command that changes GitHub (board, issues) herself. Claude only runs read-only checks (`git status`, `git log`, `git branch`, `gh issue list/view`, `gh project item-list`).
+
+- Give the commands in ONE code block, in order, with real values filled in (branch, issue number, hash, message). No AI attribution in commit messages.
+- Then wait for "done" and verify with read-only commands before continuing.
+- Specs of completed items move to `context/features/done/` (fixes: `context/fixes/done/`) with `git mv`.
+
+**Board** (GitHub Project 2 of `SimWestphal`, repo `SimWestphal/campers-business-site`). Move a card with:
+
+```bash
+ITEM=$(gh project item-list 2 --owner SimWestphal --format json --jq '.items[] | select(.content.number==<ISSUE>) | .id') && gh project item-edit --id "$ITEM" --project-id PVT_kwHOEbWnt84BvE6T --field-id PVTSSF_lAHOEbWnt84BvE6TzhtGf7M --single-select-option-id <OPTION>
+```
+
+| Status | Option id | Set by |
+|---|---|---|
+| Backlog | `783e2fb3` | new issues |
+| Planned | `872e7760` | `plan` (after approval) |
+| In Progress | `a48a4c02` | `start` |
+| In Review | `9cf64612` | `review` |
+| Done | `89bee7aa` | `complete` |
+
+Items that are one phase of a larger issue (e.g. `02a` of issue #3): move the card only for the first phase (`In Progress`) and the last one (`Done`); for the phases in between, tick the phase checkbox in the issue body instead.
+
 ## current-feature.md Structure
 
 | Section | Content |

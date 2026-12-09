@@ -1,8 +1,8 @@
 # Start Action
 
 1. Gate: Status must be `Planned` and `## Plan` must be filled. Otherwise: "Run /feature plan first."
-2. Check git: working tree clean and on `main` (or the default branch). If not, stop and report what is uncommitted.
-3. Create and check out the branch named in the plan.
+2. Check git (read-only): working tree clean and on `main` (or the default branch). If not, stop and report what is uncommitted.
+3. Give the user the commands to run (see SKILL.md "Git and Board"): `git switch -c <branch>` and the board command (card → `In Progress`). Wait for "done", then verify with `git branch --show-current`.
 4. Set Status `In Progress`.
 5. Show the plan steps as a todo list (`[ ]` open, `⏳` in progress, `✅` done).
 6. Implement step by step:
