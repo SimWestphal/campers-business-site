@@ -14,4 +14,5 @@
    - Infrastructure & Costs: copy the spec's `## Infrastructure` and `## Costs` sections (short). Mark service capabilities not yet in `context/aws-services.md` with `👤 first time`.
    - Plan: leave the placeholder comment. Follow-ups: copy the spec's `## Follow-ups` if present, otherwise leave the placeholder
 4. If the spec has no Acceptance Criteria or they are not verifiable, list that as a warning. Same if infra changes are mentioned but the IAM or Costs section is empty.
-5. Show a short summary and suggest: `/feature plan`.
+5. Find the GitHub issue for this item (read-only: `gh issue list -R SimWestphal/campers-business-site --state open --search "<NN> in:title"`) and add `GitHub issue: #<n>` to `## Notes`. If none or several match, ask. The board card stays in `Backlog`.
+6. Show a short summary and suggest: `/feature plan`.

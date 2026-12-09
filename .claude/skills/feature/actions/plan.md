@@ -26,4 +26,4 @@ Goal: an approved, concrete plan BEFORE any code is written. Do not modify sourc
    - **Mapping**: which step satisfies which acceptance criterion
 5. Check consistency: naming, folder structure and patterns match coding-standards.md and existing code. If the plan needs a new pattern, library or folder, flag it as an architectural decision and propose an ADR (`/adr`). A new AWS service always gets an ADR.
 6. Show the plan to the user and ask: "Approve plan? (yes / change X)". Wait.
-7. On approval: set Status `Planned`. On change requests: update the plan and ask again.
+7. On approval: set Status `Planned` and give the user the board command (card → `Planned`, see SKILL.md). On change requests: update the plan and ask again.

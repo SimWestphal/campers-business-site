@@ -13,4 +13,4 @@
    - 💰 Cost: does the result match the cost estimate in the spec? Anything always-on or outside the Free Tier?
    - 📐 Docs: C4 diagrams, access patterns, IAM doc and `context/aws-services.md` up to date?
 6. Tick the met criteria in current-feature.md.
-7. Verdict: **Ready to complete** (all ✅, no ⚠️ of relevance) or **Needs changes** (numbered list). Set Status `In Review` either way.
+7. Verdict: **Ready to complete** (all ✅, no ⚠️ of relevance) or **Needs changes** (numbered list). Set Status `In Review` either way, and on the first review give the user the board command (card → `In Review`).
