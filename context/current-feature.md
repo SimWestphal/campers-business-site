@@ -10,7 +10,7 @@ context/features/01_setup-vitest.md
 
 ## Status
 
-Not Started
+In Review
 
 ## Goals
 
@@ -20,14 +20,14 @@ Not Started
 
 ## Acceptance Criteria
 
-- [ ] `typecheck` script is `next typegen && tsc --noEmit` (Next.js 16 generates route types like `LayoutProps` without a full build)
-- [ ] `tsconfig.json` excludes `context` (the theme package is a reference, not project code)
-- [ ] `npm run typecheck` passes after deleting `.next/` locally (simulates CI)
-- [ ] `vitest` is a devDependency in `package.json`
-- [ ] `package.json` has a script `"test": "vitest run"`
-- [ ] `npm test` exits with code 0 locally, even before the first real feature tests exist
-- [ ] lint, typecheck, tests and build pass
-- [ ] `infra-diff` and `deploy-dev` in `.github/workflows/ci.yml` only run when the AWS role variables exist (`vars.AWS_ROLE_ARN_PLAN != ''` / `vars.AWS_ROLE_ARN_DEPLOY != ''`), so they are skipped (not red) until 00 is done
+- [x] `typecheck` script is `next typegen && tsc --noEmit` (Next.js 16 generates route types like `LayoutProps` without a full build)
+- [x] `tsconfig.json` excludes `context` (the theme package is a reference, not project code)
+- [x] `npm run typecheck` passes after deleting `.next/` locally (simulates CI)
+- [x] `vitest` is a devDependency in `package.json`
+- [x] `package.json` has a script `"test": "vitest run --passWithNoTests"` (flag removed in 02a with the first real test)
+- [x] `npm test` exits with code 0 locally, even before the first real feature tests exist
+- [x] lint, typecheck, tests and build pass
+- [x] `infra-diff` and `deploy-dev` in `.github/workflows/ci.yml` only run when the AWS role variables exist (`vars.AWS_ROLE_ARN_PLAN != ''` / `vars.AWS_ROLE_ARN_DEPLOY != ''`), so they are skipped (not red) until 00 is done
 - [ ] After the push to `main`, the CI run is green: `check` passes, `infra-diff` and `deploy-dev` are skipped
 
 ## Infrastructure & Costs
@@ -62,6 +62,8 @@ No AWS resources, no `infra/` changes. Expected cost: 0 USD.
 
 **Costs**: 0 USD. GitHub Actions minutes for a public repo: free.
 
+**Note from start**: npm is configured with `save-exact=true`, so `vitest` and `@types/node` are pinned (`5.1.2`, `22.20.7`), like the other pinned packages.
+
 **Deployment**: none. `deploy-dev` stays skipped (guard).
 
 **Docs**: none. ADR not needed (Vitest was approved in principle on 2026-12-08, it is a dev dependency only).
@@ -75,7 +77,7 @@ No AWS resources, no `infra/` changes. Expected cost: 0 USD.
 **Risks & open questions**
 - If `npm install` still reports a peer conflict, stop and show it (no force flags).
 - `vars.*` in job-level `if` is supported by GitHub Actions; verify in the first run (step 8).
-- Deviation from the spec: AC says `"test": "vitest run"`; the plan uses `vitest run --passWithNoTests` because no real test exists yet (spec preferred a real test, but a dummy test would test nothing). Spec AC will be updated after approval.
+- Deviation from the spec: AC says `"test": "vitest run"`; the plan uses `vitest run --passWithNoTests` because no real test exists yet (spec preferred a real test, but a dummy test would test nothing). Spec AC updated after approval (2026-12-09).
 
 **Mapping**
 
@@ -102,4 +104,4 @@ No AWS resources, no `infra/` changes. Expected cost: 0 USD.
 
 ## Follow-ups
 
-<!-- Out-of-scope ideas and findings -->
+- npm warns about a peer mismatch: `eslint-plugin-react@7.37.5` (pulled in by `eslint-config-next@16.5.1`) supports ESLint up to 9.7, the project uses ESLint 10. Pre-existing, not caused by this item; `npm run lint` passes. Check when `eslint-config-next` is updated.

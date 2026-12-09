@@ -25,7 +25,8 @@ Prepare the Next.js app for the website theme package in `context/design/campers
 - [ ] `layout.tsx`: `lang="de"`, metadata from `src/content/site.ts`, `ThemeProvider` (class, default `system`), skip link, `<main id="inhalt">`
 - [ ] Theme toggle (light, dark, system) as a client component: `<button>` with `aria-label` and visible state
 - [ ] `next.config.ts`: `output: 'export'`, images `unoptimized`; compatibility with `cacheComponents` checked in the Next.js 16 docs
-- [ ] Merge test from `docs/dependencies.md` passes (both expectations), documented in the PR/commit notes
+- [ ] Merge test from `docs/dependencies.md` passes (both expectations) as a real Vitest test (e.g. `src/ui/lib/tv.test.ts`)
+- [ ] `vitest.config.ts` resolves the alias `@/`; `--passWithNoTests` removed from the `test` script (set temporarily in 01)
 - [ ] Create Next App leftovers removed (Geist fonts, default page content, unused SVGs in `public/`), only after asking
 - [ ] lint, typecheck, build pass; `out/` is created
 

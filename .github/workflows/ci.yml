@@ -42,7 +42,9 @@ jobs:
       - run: npm run build
 
   infra-diff:
-    if: github.event_name == 'pull_request'
+    # Skipped until 00_account-setup creates the CI roles and sets the repo variables.
+    # Decide in 00 whether to keep or remove the vars condition.
+    if: github.event_name == 'pull_request' && vars.AWS_ROLE_ARN_PLAN != ''
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -68,7 +70,9 @@ jobs:
       - run: npx cdk diff --no-change-set
 
   deploy-dev:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Skipped until 00_account-setup creates the CI roles and sets the repo variables.
+    # Decide in 00 whether to keep or remove the vars condition.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN_DEPLOY != ''
     needs: check
     runs-on: ubuntu-latest
     environment: dev   # REQUIRED: environment protection rule with required reviewer = manual approval gate
