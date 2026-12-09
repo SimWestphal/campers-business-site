@@ -1,0 +1,12 @@
+<!-- Dekorativ. Farben nur über Token-Klassen (fill-white, fill-night, stroke-night, fill-tree, fill-meadow).
+     In React als TSX übernehmen: class → className, stroke-width → strokeWidth usw. -->
+<svg xmlns="http://www.w3.org/2000/svg" data-slot="vehicle" data-type="hochdachkombi" viewBox="0 0 196 120" aria-hidden="true">
+<path class="fill-white stroke-night" stroke-width="3" stroke-linejoin="round" d="M10 98 V70 Q10 62 18 60 L44 56 L58 28 Q61 22 68 22 H178 Q186 22 186 30 V98 Z"/>
+<rect class="fill-white" x="74" y="14" width="96" height="4" rx="2"/>
+<path class="fill-night" d="M48 55 L60 30 H72 V55 Z"/>
+<rect class="fill-night" x="80" y="30" width="32" height="22" rx="3"/>
+<rect class="fill-night" x="120" y="30" width="56" height="22" rx="3"/>
+<path class="stroke-night" stroke-width="2.5" stroke-linecap="round" d="M118 64 H178"/>
+<circle class="fill-night stroke-white" stroke-width="3" cx="44" cy="106" r="14"/><circle class="fill-white" cx="44" cy="106" r="5"/>
+<circle class="fill-night stroke-white" stroke-width="3" cx="154" cy="106" r="14"/><circle class="fill-white" cx="154" cy="106" r="5"/>
+</svg>

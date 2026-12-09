@@ -1,0 +1,421 @@
+@import 'tailwindcss';
+
+/* `dark:`-Utilities an die Klasse .dark koppeln (statt an prefers-color-scheme),
+   damit sie mit demselben Schalter umspringen wie die Tokens unten.
+   Die Klasse setzt next-themes (attribute="class", defaultTheme="system"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   campers-business Website · Design Tokens (Hell / Dunkel)
+   Konsistent mit dem Styleguide „campers-business Website“.
+   Kontraste rechnerisch geprüft (WCAG 2.2 AA):
+   Text ≥ 4.5:1, Bedienränder und Fokus ≥ 3:1, in beiden Modi.
+
+   Umschalten am <html>-Element:
+     Modus: class="dark"
+   Beispiel: <html lang="de" class="dark">
+
+   Zustände laufen über Attribute, nicht über Zusatzklassen:
+     data-slot   benennt Teile einer Komponente (card, card-title …)
+     data-variant / data-size / data-tilt   Varianten
+     data-state  Zustand (loading, soon, open …)
+     aria-*      Zustände mit Bedeutung für Screenreader
+                 (aria-invalid, aria-disabled, aria-current, aria-pressed)
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Modusunabhängige Tokens
+   ------------------------------------------------------------ */
+:root {
+  /* -- Radien ----------------------------------------------- */
+  --radius-sm: 8px; /* Balken im Plan-Ausschnitt, kleine Chips */
+  --radius-md: 14px; /* Inputs, Select, Textarea */
+  --radius-lg: 20px; /* Cards, FAQ-Einträge, Preis-Schilder */
+  --radius-xl: 28px; /* Formular-Karte, Hero-Plan */
+  --radius-full: 9999px; /* Buttons, Pills, Badges */
+
+  /* -- Layout ----------------------------------------------- */
+  --content-max: 1200px; /* Inhaltsbreite aller Abschnitte */
+  --gutter: 20px; /* Seitenrand (mobil 16px über Utility px-gutter) */
+
+  /* -- Fokus ------------------------------------------------ */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* -- Klickfläche (WCAG 2.2 fordert 24px, wir 44px) -------- */
+  --target-min: 44px;
+}
+
+/* ============================================================
+   Hell (Standard)
+   Wiese, Himmel, Sonne. Blau führt (Aktion, Fokus, Links),
+   Grün trägt Natur und Bestätigung, Gelb ist Wärme und Notiz.
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  /* -- Flächen ------------------------------------------------- */
+  --background: #f1f4ee; /* Seiten-Canvas (Wiesennebel) */
+  --card: #ffffff; /* Cards, Formular-Karte, FAQ */
+  --field: #fbfcfa; /* Fläche von Inputs */
+  --hero: #e3ecfa; /* Himmel: Kopfbereich jeder Seite */
+  --hill: #cfe3c8; /* hinterer Hügel, Pfosten der Preis-Schilder (dekorativ) */
+  --tree: #cfe3c8; /* Bäume auf dem Wiesenband (dekorativ, 4.6:1 auf meadow) */
+  --meadow: #2f6b4f; /* Wiesenband über dem Footer */
+  --night: #142b52; /* Pilot-Band (Nachthimmel) */
+  --footer: #1b2a24; /* Footer */
+
+  /* -- Text (alle ≥ 4.5:1 auf background, card, hero) ---------- */
+  --content-primary: #1b2a24; /* Überschriften, Labels */
+  --content-body: #34443d; /* Fließtext */
+  --content-muted: #45524c; /* Hinweise, Hilfstexte, Meta */
+  --content-inverse: #eef2ec; /* Text auf night, footer, meadow */
+  --content-inverse-muted: #b8c4bc; /* Nebentext im Footer */
+
+  /* -- Primär (Blau): Aktion, Fokus, Links --------------------- */
+  --primary: #1f4e99; /* Button-Fläche, Links (8.1:1 mit foreground) */
+  --primary-hover: #163a73;
+  --primary-foreground: #ffffff; /* Text auf primary */
+  --primary-tint: #e3ecfa; /* Badge-Fläche, aktive Nav */
+  --primary-strong: #163a73; /* Text auf primary-tint (9.4:1) */
+
+  /* -- Wiese (Grün): Natur, Bestätigung, Handschrift ----------- */
+  --meadow-strong: #2f6b4f; /* Handschrift, Häkchen (≥ 5.3:1 auf hero/bg) */
+
+  /* -- Sonne (Gelb): Wärme, Notizzettel, CTA auf Nacht --------- */
+  --sun: #f2b33d; /* Sonne, CTA-Fläche auf night */
+  --sun-hover: #f5c25e;
+  --sun-foreground: #1b2a24; /* Text auf sun (8.1:1) */
+  --sun-tint: #fce8b8; /* Notizzettel */
+  --sun-ink: #4a3a10; /* Text auf sun-tint (9.1:1) */
+  --sun-ink-strong: #7a5a10; /* „kommt später“ auf card (6.4:1) */
+
+  /* -- Status -------------------------------------------------- */
+  --danger: #c2410c; /* Fehlerrand von Feldern (5.2:1) */
+  --danger-tint: #fdf0e4;
+  --danger-line: #f0c29c;
+  --danger-ink: #7a2e05; /* Fehlertext (8.5:1) */
+  --success-tint: #eef6f1;
+  --success-line: #b9d3c4;
+  --success-ink: #2f5e46;
+
+  /* -- Interaktion --------------------------------------------- */
+  --focus: #1f4e99; /* Fokus-Ring 2px (≥ 6.7:1 auf allen Flächen) */
+
+  /* -- Linien -------------------------------------------------- */
+  --line: rgba(27, 42, 36, 0.12); /* Trennlinien, Card-Kanten */
+  --line-strong: rgba(27, 42, 36, 0.22); /* FAQ-Trenner, Tabellen */
+  --line-input: #7d8a83; /* Rand von Inputs/Pills (3.5:1 auf field) */
+
+  /* -- Schatten ------------------------------------------------ */
+  --shadow-card: 0 6px 18px rgba(27, 42, 36, 0.06);
+  --shadow-float: 0 18px 40px rgba(22, 58, 115, 0.16);
+}
+
+/* ============================================================
+   Dunkel
+   Nacht auf dem Platz: tiefe Grün- und Blautöne, Text hell.
+   ============================================================ */
+.dark {
+  color-scheme: dark;
+
+  /* -- Flächen ------------------------------------------------- */
+  --background: #0f1a16;
+  --card: #17241f;
+  --field: #1b2a24;
+  --hero: #13233d;
+  --hill: #1f3a2e;
+  --tree: #86b898; /* hebt sich vom dunklen meadow ab (3.8:1) */
+  --meadow: #24563f;
+  --night: #0c1a33;
+  --footer: #0a120f;
+
+  /* -- Text ---------------------------------------------------- */
+  --content-primary: #eef2ec;
+  --content-body: #cfdad3;
+  --content-muted: #a9b6ae; /* ≥ 7.4:1 auf background, card, hero */
+  --content-inverse: #eef2ec;
+  --content-inverse-muted: #b8c4bc;
+
+  /* -- Primär -------------------------------------------------- */
+  --primary: #8db2f0;
+  --primary-hover: #a9c4f2;
+  --primary-foreground: #0c1a33; /* 8.1:1 */
+  --primary-tint: #1e2f4d;
+  --primary-strong: #a9c4f2; /* 7.6:1 auf primary-tint */
+
+  /* -- Wiese --------------------------------------------------- */
+  --meadow-strong: #9fd0b4;
+
+  /* -- Sonne --------------------------------------------------- */
+  --sun: #f2b33d;
+  --sun-hover: #f5c25e;
+  --sun-foreground: #1b2a24;
+  --sun-tint: #3a2f12;
+  --sun-ink: #f6dfa0; /* 10:1 auf sun-tint */
+  --sun-ink-strong: #f2c869;
+
+  /* -- Status -------------------------------------------------- */
+  --danger: #f08a4b;
+  --danger-tint: #3a2416;
+  --danger-line: #7a3e1a;
+  --danger-ink: #f6c7a4;
+  --success-tint: #17291f;
+  --success-line: #2e5040;
+  --success-ink: #9fd0b4;
+
+  /* -- Interaktion --------------------------------------------- */
+  --focus: #8db2f0;
+
+  /* -- Linien -------------------------------------------------- */
+  --line: rgba(238, 242, 236, 0.12);
+  --line-strong: rgba(238, 242, 236, 0.22);
+  --line-input: #7b8a82; /* 4.1:1 auf field */
+
+  /* -- Schatten ------------------------------------------------ */
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   Theme mapping (Tokens → Tailwind-Utilities)
+   bg-card, text-content-body, border-line-input, fill-hill …
+   ============================================================ */
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-hero: var(--hero);
+  --color-hill: var(--hill);
+  --color-tree: var(--tree);
+  --color-meadow: var(--meadow);
+  --color-night: var(--night);
+  --color-footer: var(--footer);
+
+  --color-content-primary: var(--content-primary);
+  --color-content-body: var(--content-body);
+  --color-content-muted: var(--content-muted);
+  --color-content-inverse: var(--content-inverse);
+  --color-content-inverse-muted: var(--content-inverse-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-strong: var(--primary-strong);
+
+  --color-meadow-strong: var(--meadow-strong);
+
+  --color-sun: var(--sun);
+  --color-sun-hover: var(--sun-hover);
+  --color-sun-foreground: var(--sun-foreground);
+  --color-sun-tint: var(--sun-tint);
+  --color-sun-ink: var(--sun-ink);
+  --color-sun-ink-strong: var(--sun-ink-strong);
+
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+  --color-success-tint: var(--success-tint);
+  --color-success-line: var(--success-line);
+  --color-success-ink: var(--success-ink);
+
+  --color-focus: var(--focus);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-input: var(--line-input);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --container-content: var(--content-max); /* max-w-content */
+  --spacing-target: var(--target-min); /* h-target, min-h-target */
+}
+
+/* ============================================================
+   Schrift
+   ============================================================ */
+@theme {
+  /* Schriften: next/font setzt --font-figtree, --font-bricolage, --font-caveat am <html>.
+     Die Fallbacks greifen, wenn die Variablen fehlen (z. B. im Styleguide). */
+  --font-sans: var(--font-figtree, 'Figtree'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-bricolage, 'Bricolage Grotesque'), var(--font-figtree, 'Figtree'), system-ui, sans-serif;
+  --font-hand: var(--font-caveat, 'Caveat'), 'Segoe Print', cursive;
+
+  /* Display · Hero-Überschrift Startseite · 52px */
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+
+  /* H1 · Seitentitel Warteliste, Kontakt · 56px */
+  --text-h1: 3.5rem;
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h1--font-weight: 800;
+
+  /* H2 · Abschnitt · 44px */
+  --text-h2: 2.75rem;
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h2--font-weight: 800;
+
+  /* H3 · Card-Titel · 21px */
+  --text-h3: 1.3125rem;
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 700;
+
+  /* Title · Titel großer Karten (Formular, Bestätigung) · 26px */
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 800;
+
+  /* Step · Schrittnummer in Karten · 40px */
+  --text-step: 2.5rem;
+  --text-step--line-height: 1;
+  --text-step--font-weight: 800;
+
+  /* Lead · Einleitung unter H1/H2 · 18px */
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-lead--font-weight: 400;
+
+  /* Body · Fließtext · 16px */
+  --text-body: 1rem;
+  --text-body--line-height: 1.5625;
+  --text-body--font-weight: 400;
+
+  /* Label · Formular-Label, Button-Text · 15px */
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+
+  /* Small · Hinweise, Rechtliches · 14px (Untergrenze) */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+
+  /* Hand · Handschrift-Notiz · 26px (nur kurze Sätze) */
+  --text-hand: 1.625rem;
+  --text-hand--line-height: 1.15;
+  --text-hand--font-weight: 700;
+
+  /* Hand klein · „kommt später“ · 22px */
+  --text-hand-sm: 1.375rem;
+  --text-hand-sm--line-height: 1.15;
+  --text-hand-sm--font-weight: 700;
+
+  /* Preis · Zahl auf dem Preis-Schild · 44px */
+  --text-price: 2.75rem;
+  --text-price--line-height: 1.05;
+  --text-price--letter-spacing: -0.03em;
+  --text-price--font-weight: 800;
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+
+/* Organische Formen: Icon-Blobs, Pilot-Band */
+@utility rounded-blob {
+  border-radius: 58% 42% 55% 45% / 50% 60% 40% 50%;
+}
+@utility rounded-blob-2 {
+  border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%;
+}
+@utility rounded-blob-3 {
+  border-radius: 52% 48% 62% 38% / 44% 58% 42% 56%;
+}
+@utility rounded-organic {
+  border-radius: 48px 120px 48px 120px;
+}
+
+/* Notizzettel: eine Ecke weicher, wie Papier */
+@utility rounded-note {
+  border-radius: 4px 4px 18px 4px;
+}
+
+/* Seitenrand der Abschnitte */
+@utility px-gutter {
+  padding-inline: 16px;
+  @variant sm {
+    padding-inline: var(--gutter);
+  }
+}
+
+@utility transition-smooth {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-timing-function: ease-in-out;
+  transition-duration: 0.2s;
+}
+
+@utility sr-only-focusable {
+  /* Skip-Link: unsichtbar, bis er per Tastatur fokussiert wird */
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 100;
+  &:focus {
+    top: 12px;
+  }
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+@layer base {
+  html {
+    scroll-padding-top: 24px;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--content-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--content-primary);
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  ::placeholder {
+    color: var(--content-muted);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
