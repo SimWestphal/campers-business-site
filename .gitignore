@@ -65,3 +65,6 @@ cdk.context.json.bak
 *.tfvars.json
 crash.log
 *.pem
+
+# Personal learning notes (not committed)
+/notes/
