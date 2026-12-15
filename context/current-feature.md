@@ -187,7 +187,7 @@ Sources: [Identity Center instances](https://docs.aws.amazon.com/singlesignon/la
 ## Notes
 
 - GitHub issue: #1
-- ADRs: docs/decisions/0004-use-terraform-for-iac.md (Accepted), docs/decisions/0005-multi-account-setup-with-organizations-and-identity-center.md (Proposed)
+- ADRs: docs/decisions/0004-use-terraform-for-iac.md (Accepted), docs/decisions/0005-multi-account-setup-with-organizations-and-identity-center.md (Accepted)
 - Branch: `infra/account-setup`
 - All IaC in this feature is a first time: I write it, Claude explains, links docs and reviews (hints first).
 - 2026-12-14: switched from CDK to Terraform before any IaC was written (ADR 0004). Phase 1 unchanged, phase 2 replanned and approved by me 2026-12-14.

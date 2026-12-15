@@ -1,6 +1,6 @@
 # 0005. Multi-account setup with AWS Organizations and IAM Identity Center
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 
 ## Context
