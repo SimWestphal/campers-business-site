@@ -19,7 +19,7 @@ Goal: an approved, concrete plan BEFORE any code is written. Do not modify sourc
    - **IAM**: table `principal | actions | resource`, least privilege. Justify every wildcard.
    - **Costs**: rough estimate, Free Tier yes/no, always-on resources flagged ⚠️
    - **Data changes**: DynamoDB access patterns added/changed (update `docs/architecture/access-patterns.md`), data migration yes/no
-   - **Deployment**: what `cdk diff` should show, deployment order, rollback idea
+   - **Deployment**: what `terraform plan` should show, deployment order, rollback idea
    - **Docs**: which C4 diagrams or architecture docs must be updated
    - **Tests**: what will be tested and how (unit, browser check)
    - **Risks & open questions**

@@ -1,6 +1,6 @@
 # 0001. Use AWS CDK (TypeScript) for Infrastructure as Code
 
-- Status: Accepted
+- Status: Superseded by [0004](0004-use-terraform-for-iac.md)
 - Date: 2026-12-08
 
 ## Context

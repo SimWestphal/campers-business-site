@@ -27,7 +27,7 @@ If code and docs disagree, STOP and tell me. Never silently change the docs to m
 Granularity is service + capability (e.g. `DynamoDB: table + GSI` and later separately `DynamoDB: Streams`), not just the service.
 
 - Before touching anything in `infra/`, check `context/aws-services.md`.
-- Feature `00_account-setup` (SSO, budget alarm, CDK bootstrap, OIDC roles) comes before everything else.
+- Feature `00_account-setup` (SSO, budget alarm, Terraform state bucket, OIDC roles) comes before everything else.
 - Capability NOT listed as `written by me` (first time): you do **not** write or edit IaC for it. Instead:
   1. Explain what resources are needed, how they relate and which IAM permissions are required (least privilege).
   2. Point me to the relevant docs (construct/resource names, important properties, pitfalls, costs).
@@ -39,17 +39,17 @@ Granularity is service + capability (e.g. `DynamoDB: table + GSI` and later sepa
 
 ## Tech Stack (short)
 
-Next.js 16 (React 19, TypeScript 5, Tailwind CSS 4) · AWS CDK v2 (TypeScript) · S3 + CloudFront · Node.js 22 (CI)
-IaC tool: AWS CDK v2, TypeScript (see ADR 0001). Frontend: Next.js static export on S3 + CloudFront (see ADR 0002).
+Next.js 16 (React 19, TypeScript 5, Tailwind CSS 4) · Terraform (HCL, AWS provider) · S3 + CloudFront · Node.js 22 (CI)
+IaC tool: Terraform >= 1.10, S3 backend with S3-native locking (see ADR 0004, supersedes ADR 0001). Frontend: Next.js static export on S3 + CloudFront (see ADR 0002).
 AWS region: eu-central-1 · AWS CLI profile: campers-site-dev · Environments: dev (prod only if needed).
 
-Libraries and services with changes vs. your training data: AWS CDK v2 constructs, Next.js 16, React 19, Tailwind CSS 4, ESLint 10 (flat config).
+Libraries and services with changes vs. your training data: Terraform and the AWS provider, Next.js 16, React 19, Tailwind CSS 4, ESLint 10 (flat config).
 For these, fetch current docs (AWS Documentation MCP, Context7 or official docs) BEFORE explaining or writing code. Never rely on memory.
 
 ## Folder Structure
 
 ```
-infra/               # IaC only (CDK app). No application code.
+infra/               # IaC only (Terraform). No application code.
 src/ or app/         # application code (frontend, Lambda handlers)
 docs/architecture/   # C4 diagrams (Mermaid), access patterns, portfolio material
 docs/decisions/      # ADRs
@@ -66,10 +66,11 @@ npm run typecheck        # tsc --noEmit
 npm test                 # unit tests (vitest, added in chore/setup-vitest)
 npm run build            # production build, must pass before commit
 
-# Infra (CDK): run inside infra/
-npx cdk synth            # synthesize, safe
-npx cdk diff             # show changes against the deployed stack, safe
-npx cdk deploy           # COSTS MONEY: only after my explicit OK
+# Infra (Terraform): run inside the Terraform folder in infra/
+terraform fmt -check     # formatting, safe
+terraform validate       # syntax and references, safe
+terraform plan           # show changes against the state, safe (reads AWS)
+terraform apply          # COSTS MONEY: only after my explicit OK
 ```
 
 ## Workflow: Load → Plan → Build → Review → Ship
@@ -91,16 +92,16 @@ Rules for the workflow:
 
 - Branch names: `feature/<kebab-name>`, `fix/<kebab-name>`, `refactor/<kebab-name>`, `chore/<kebab-name>`, `docs/<kebab-name>`, `infra/<kebab-name>`.
 - Todo list during implementation: `[ ]` open, `⏳` in progress, `✅` done. Steps I must write myself are marked `👤`.
-- Verification before review: lint, typecheck, tests, build, and for infra changes `cdk synth` + `cdk diff`.
+- Verification before review: lint, typecheck, tests, build, and for infra changes `terraform fmt -check`, `terraform validate` + `terraform plan`.
 - Deploying and pushing to origin always need a separate yes.
 - Architectural decisions are recorded as ADRs with `/adr <title>`. New AWS services always get an ADR.
 
 ## Guardrails (non-negotiable)
 
-- **AWS deploy/destroy**: never run `cdk deploy`, `cdk destroy`, `sam deploy` or any `aws` CLI command that creates, changes or deletes resources without my explicit OK in this conversation. Show the diff first. Never use `--require-approval never` or `--force`. (Exception: the CI deploy job uses `--require-approval never`, gated by the GitHub environment `dev` with a required reviewer. This rule is about you, not the pipeline.)
+- **AWS deploy/destroy**: never run `terraform apply`, `terraform destroy`, `terraform import`, `terraform state` commands, `sam deploy` or any `aws` CLI command that creates, changes or deletes resources without my explicit OK in this conversation. Show the plan first. Never use `-auto-approve` or `--force`. (Exception: the CI deploy job applies without a prompt, gated by the GitHub environment `dev` with a required reviewer. This rule is about you, not the pipeline.)
 - **AWS credentials**: never read, print or copy anything in `~/.aws/`, credentials files, `*.pem`, `*.tfstate` or `*.tfvars`. Never create long-lived IAM access keys. Local access via IAM Identity Center (`aws sso login`), CI via OIDC.
 - **IAM**: least privilege. No `"Action": "*"` or `"Resource": "*"` without a written justification in the plan. No `AdministratorAccess` for application roles.
-- **Data**: no deletion of stateful resources (DynamoDB tables, S3 buckets, Cognito user pools) without asking. Stateful resources use `RemovalPolicy.RETAIN` in prod.
+- **Data**: no deletion of stateful resources (DynamoDB tables, S3 buckets, Cognito user pools) without asking. Stateful resources use `lifecycle { prevent_destroy = true }` in prod (and for the Terraform state bucket everywhere).
 - **Cost**: every feature states its expected cost. Warn me before anything that is not free-tier or always-on (NAT Gateway, RDS, ALB, provisioned capacity, OpenSearch). Every resource gets tags `project=campers-business-site`, `env=<env>`.
 - **Git**: never commit, push, merge or delete branches without my explicit OK in this conversation. Never use `--force` or `--no-verify`.
 - **Files**: never delete files without asking. Never edit files outside this repo.

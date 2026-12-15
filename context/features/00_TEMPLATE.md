@@ -16,7 +16,7 @@ One or two sentences: what and why.
 
 - [ ] Given ..., when ..., then ...
 - [ ] lint, typecheck, tests and build pass
-- [ ] `cdk synth` passes, diff reviewed (if infra changes)
+- [ ] `terraform validate` passes, plan reviewed (if infra changes)
 
 ## Out of Scope
 
@@ -50,7 +50,7 @@ One or two sentences: what and why.
 
 ## Technical Notes
 
-Constraints, affected areas, libraries with breaking changes, deployment order. CI changes needed (e.g. build step before `cdk deploy`)?
+Constraints, affected areas, libraries with breaking changes, deployment order. CI changes needed (e.g. build step before `terraform apply`)?
 
 ## References
 

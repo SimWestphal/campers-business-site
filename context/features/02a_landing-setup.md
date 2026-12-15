@@ -20,7 +20,7 @@ Prepare the Next.js app for the website theme package in `context/design/campers
 - [ ] `context/design/campers-business-website-theme/README.md` has a note at the top: "Handoff reference, do not maintain. Source of truth is `src/`."
 - [ ] The theme's `CLAUDE.md` is NOT copied to the repo root. Its rules (layers, hard rules, a11y, language) are in `context/coding-standards.md` (section "Frontend")
 - [ ] Dependencies installed as in the theme's `docs/dependencies.md`: `tailwind-variants` 3.3.x, `next-themes` 0.4.x, `lucide-react`; `tailwind-merge` only if the merge test needs it (see Technical Notes). No `@tailwindcss/postcss`: the project keeps `@tailwindcss/turbopack`
-- [ ] ADR 0004 written (via `/adr`) for `next-themes` and `lucide-react` and the `src/` layer structure, accepted by me before install
+- [ ] ADR written (via `/adr`, next free number; 0004 (Terraform) and 0005 (account structure) come from 00) for `next-themes` and `lucide-react` and the `src/` layer structure, accepted by me before install
 - [ ] Fonts via `next/font/google` (Figtree, Bricolage Grotesque, Caveat) in `src/app/fonts.ts`, variables on `<html>`, no Google CDN link anywhere
 - [ ] `layout.tsx`: `lang="de"`, metadata from `src/content/site.ts`, `ThemeProvider` (class, default `system`), skip link, `<main id="inhalt">`
 - [ ] Theme toggle (light, dark, system) as a client component: `<button>` with `aria-label` and visible state
