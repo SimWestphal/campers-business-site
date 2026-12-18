@@ -73,4 +73,3 @@ resource "aws_s3_bucket_policy" "tf_state" {
   # Stellt sicher, dass der Public Access Block zuerst greift
   depends_on = [aws_s3_bucket_public_access_block.tf_state]
 }
-
