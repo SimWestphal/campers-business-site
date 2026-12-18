@@ -23,7 +23,7 @@ Secure the AWS account and build the foundation for all later features: local ac
 - [ ] `aws configure sso` profile `campers-site-dev` exists, `aws sso login --profile campers-site-dev` and `aws sts get-caller-identity --profile campers-site-dev` work
 - [ ] `infra/bootstrap/` (state bucket, budget, OIDC, CI roles; applied locally only) and `infra/envs/dev/` (workloads; applied by CI, still empty) are Terraform root modules; provider versions pinned, `.terraform.lock.hcl` committed
 - [ ] Organization-wide budget in the management account (manual, console): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
-- [ ] Budget alarm as IaC in `campers-site-dev` (`aws_budgets_budget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
+- [ ] Budget alarms as IaC in `campers-site-dev` (`aws_budgets_budget`, USD, e-mail via a variable whose value lives only in git-ignored `terraform.tfvars`): monthly budget 5 USD with e-mail at 50 % actual and 80 % forecasted; daily budget with e-mail when daily spend exceeds 3 % of 5 USD (≈ 90 % of the month at that pace). Unique budget names
 - [ ] S3 state bucket in `campers-site-dev`: versioning, encryption, public access blocked, TLS only, `prevent_destroy`; both root modules use the S3 backend with `use_lockfile = true` (bootstrap state migrated from local)
 - [ ] OIDC provider `token.actions.githubusercontent.com` as IaC
 - [ ] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may only read the `dev` state (no lock, `plan -lock=false`)

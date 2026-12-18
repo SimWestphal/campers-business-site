@@ -68,3 +68,7 @@ crash.log
 
 # Personal learning notes (not committed)
 /notes/
+
+# Terraform saved plans (may contain sensitive values)
+*.tfplan
+tfplan

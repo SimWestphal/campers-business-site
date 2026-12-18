@@ -27,7 +27,7 @@ In Progress
 - [x] `aws configure sso` profile `campers-site-dev` exists, `aws sso login --profile campers-site-dev` and `aws sts get-caller-identity --profile campers-site-dev` work
 - [ ] `infra/bootstrap/` (state bucket, budget, OIDC, CI roles; applied locally only) and `infra/envs/dev/` (workloads; applied by CI, still empty) are Terraform root modules; provider versions pinned, `.terraform.lock.hcl` committed
 - [x] Organization-wide budget in the management account (manual, console): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
-- [ ] Budget alarm as IaC in `campers-site-dev` (`aws_budgets_budget`): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
+- [x] Budget alarms as IaC in `campers-site-dev` (`aws_budgets_budget`, USD, e-mail via a variable whose value lives only in git-ignored `terraform.tfvars`): monthly budget 5 USD with e-mail at 50 % actual and 80 % forecasted; daily budget with e-mail when daily spend exceeds 3 % of 5 USD (≈ 90 % of the month at that pace). Unique budget names
 - [ ] S3 state bucket in `campers-site-dev`: versioning, encryption, public access blocked, TLS only, `prevent_destroy`; both root modules use the S3 backend with `use_lockfile = true` (bootstrap state migrated from local)
 - [ ] OIDC provider `token.actions.githubusercontent.com` as IaC
 - [ ] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may only read the `dev` state (no lock, `plan -lock=false`)
@@ -85,7 +85,7 @@ Why two: CI must never be able to change its own roles or the state bucket (priv
 9. 👤 `Terraform: setup + S3 state backend` (part 1): install Terraform locally (>= 1.10); `infra/bootstrap/` with `terraform` block (`required_version`, AWS provider pinned with `~>`), provider `region = "eu-central-1"`, `default_tags` `project=campers-business-site`, `env=dev`. No profile in the code: locally `AWS_PROFILE=campers-site-dev`. Commit `.terraform.lock.hcl`.
 10. 👤 State bucket in `infra/bootstrap/`: versioning, default encryption (SSE-S3), public access block (all 4), object ownership `BucketOwnerEnforced`, bucket policy that denies non-TLS access, `lifecycle { prevent_destroy = true }`. Name without account ID (public repo), e.g. `campers-business-site-tfstate-dev`. `terraform plan`, then `terraform apply` **only after your explicit OK** (still local state).
 11. 👤 (part 2) Add `backend "s3"` (key `bootstrap/terraform.tfstate`, `use_lockfile = true`, `encrypt = true`) and run `terraform init -migrate-state` **after your OK**. Afterwards no local `terraform.tfstate` remains in use (git-ignored anyway).
-12. 👤 `Budgets: budget + notification`: `aws_budgets_budget` in `infra/bootstrap/` (5 USD, monthly, 80 % actual, 100 % forecasted, e-mail).
+12. 👤 `Budgets: budget + notification`: two `aws_budgets_budget` in `infra/bootstrap/budget.tf`: monthly (5 USD, 50 % actual, 80 % forecasted) and daily (3 % of 5 USD actual, catches a spending pace of ≈ 90 % per month early). E-mail via `variables.tf` (`sensitive`, validated) + git-ignored `terraform.tfvars`, never in code. Changed by me 2026-12-18: daily budget added for outliers, earlier thresholds.
 13. 👤 `IAM: OIDC provider + CI roles`: `aws_iam_openid_connect_provider` (`https://token.actions.githubusercontent.com`, client ID `sts.amazonaws.com`, no thumbprint needed); roles `github-ci-plan` and `github-ci-deploy` with trust and permissions from the IAM table; role ARNs as `output`s.
 14. 👤 `infra/envs/dev/`: `terraform` block, provider, `backend "s3"` with key `dev/terraform.tfstate`. No resources yet.
 15. `terraform plan` for both, Claude reviews; `terraform apply` in `infra/bootstrap/` **only after your explicit OK**; `terraform init` in `infra/envs/dev/` creates nothing in AWS.
@@ -170,7 +170,7 @@ No unit tests (no application code). Manual and observable checks: `aws sts get-
 | SSO profile works | 6 ✅ |
 | Terraform root modules, pinned providers | 9, 14 |
 | Org-wide budget | 3 ✅ |
-| Budget as IaC | 12 |
+| Budget as IaC | 12 ✅ |
 | State bucket + S3 backend | 10, 11, 14 |
 | OIDC provider | 13 |
 | `github-ci-plan` | 13 |
@@ -203,6 +203,10 @@ Sources: [Identity Center instances](https://docs.aws.amazon.com/singlesignon/la
 - Deploy approval gap: `deploy-dev` is approved before its fresh plan exists. Acceptable for the marketing site because `main` is protected (only PRs with a green plan) and the plan is printed in the deploy log before `apply`.
 
 ## Follow-ups
+
+- **New feature "Alerting" (after 04 or together with 05 hardening, wished by me 2026-12-18)**: SNS topic(s) → Amazon Q Developer in chat applications (formerly AWS Chatbot) → Slack channel (e.g. `#cost-alerts-campers-dev`, `#ops-campers-dev`). Sources: the budget from 00 (switch from e-mail to SNS), CloudWatch alarms (CloudFront 5xx from 03), deploy result (04), GuardDuty findings (05). Needs an ADR (new services SNS + chat integration), topic policies with least privilege, cost check (expected 0 USD), a free Slack workspace. Add to the roadmap in project-overview.md.
+
+- **Budget as a module for several environments (when prod comes)**: notifications from a `locals` list with a `dynamic "notification"` block, limit per environment as a variable. For now two static blocks (simpler to read).
 
 - **Stricter deploy for the app with a database (later)**: two jobs, a plan job that shows the plan as job summary, then an apply job with approval that plans again and aborts if the plan differs.
 
