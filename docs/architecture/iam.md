@@ -80,3 +80,24 @@ sequenceDiagram
 4. OU `Workloads`; account `campers-site-dev` created (tags `project=campers-business-site`, `env=dev`) and moved into `Workloads`. `OrganizationAccountAccessRole` was created by Organizations.
 5. Identity Center enabled in `eu-central-1` (organization instance, single-Region); user `simone.westphal` (MFA), group `org-admins`, permission set `AdministratorAccess` (4 h), group assigned to both accounts.
 6. CLI: `aws configure sso` (session `org`, profile `campers-site-dev`); `aws sts get-caller-identity` shows the `AWSReservedSSO_AdministratorAccess` role in `campers-site-dev`.
+
+## Runbook: verify the e-mail for AWS User Notifications (budget alerts)
+
+Budget alerts are delivered through **AWS User Notifications**. A new recipient gets an e-mail "Thank you for subscribing to AWS User Notifications … verify your email" and must verify while signed in to the **account that owns the budget** (`campers-site-dev`), within 12 hours.
+
+Pitfall: the "Verify email" link opens the classic console sign-in for IAM users. It does not pick up an IAM Identity Center session, and `campers-site-dev` has no IAM users, so the browser ends up in the wrong account. Verify via the CLI instead (the SSO profile works there):
+
+```bash
+aws sso login --profile campers-site-dev
+# 1. find the contact ARN and its status (read-only; add --region us-east-1 if a region error appears)
+aws notificationscontacts list-email-contacts --profile campers-site-dev
+# 2. copy the "Verify email" link from the e-mail (right click, copy link); it contains a 7-character code [a-z0-9]
+# 3. activate (max. 5 attempts per code)
+aws notificationscontacts activate-email-contact --arn <contact ARN> --code <code> --profile campers-site-dev
+# check: status is now active
+aws notificationscontacts list-email-contacts --profile campers-site-dev
+# link expired? request a new e-mail
+aws notificationscontacts send-activation-code --arn <contact ARN> --profile campers-site-dev
+```
+
+Source: https://docs.aws.amazon.com/notificationscontacts/latest/APIReference/API_ActivateEmailContact.html
