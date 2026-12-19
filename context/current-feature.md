@@ -29,9 +29,9 @@ In Progress
 - [x] Organization-wide budget in the management account (manual, console): monthly limit 5 USD, e-mail at 80 % actual and 100 % forecasted
 - [x] Budget alarms as IaC in `campers-site-dev` (`aws_budgets_budget`, USD, e-mail via a variable whose value lives only in git-ignored `terraform.tfvars`): monthly budget 5 USD with e-mail at 50 % actual and 80 % forecasted; daily budget with e-mail when daily spend exceeds 3 % of 5 USD (≈ 90 % of the month at that pace). Unique budget names
 - [ ] S3 state bucket in `campers-site-dev`: versioning, encryption, public access blocked, TLS only, `prevent_destroy`; both root modules use the S3 backend with `use_lockfile = true` (bootstrap state migrated from local)
-- [ ] OIDC provider `token.actions.githubusercontent.com` as IaC
-- [ ] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may only read the `dev` state (no lock, `plan -lock=false`)
-- [ ] Role `github-ci-deploy`: trust limited to `repo:<owner>/<repo>:environment:dev`, may read and write the `dev` state and its lock file; no access to the `bootstrap` state
+- [x] OIDC provider `token.actions.githubusercontent.com` as IaC
+- [x] Role `github-ci-plan`: trust limited to `repo:<owner>/<repo>:pull_request`, may only read the `dev` state (no lock, `plan -lock=false`)
+- [x] Role `github-ci-deploy`: trust limited to `repo:<owner>/<repo>:environment:dev`, may read and write the `dev` state and its lock file; no access to the `bootstrap` state
 - [ ] Repo is public, or I verified that my GitHub plan supports required reviewers for private repos
 - [ ] GitHub: environment `dev` with required reviewer (me), repository variables `AWS_REGION`, `AWS_ROLE_ARN_PLAN`, `AWS_ROLE_ARN_DEPLOY`
 - [ ] All resources tagged `project=campers-business-site`, `env=dev`
